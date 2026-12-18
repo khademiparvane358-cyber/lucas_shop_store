@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حساب کاربری لوکاس شاپ</title>
+<style>
+body{margin:0;background:#0c0d12;color:white;font-family:tahoma}
+.card{max-width:650px;margin:45px auto;padding:25px;background:#171923;border:1px solid #303448;border-radius:16px}
+a{display:block;margin:15px 0;padding:13px;background:#25283a;color:#c7baff;text-decoration:none;border-radius:10px}
+h2{margin-top:0}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>👤 حساب کاربری</h2>
+{% if user.is_authenticated %}
+<p>خوش آمدید {{ user.username }}</p>
+<a href="/my-ads/">آگهی‌های من</a>
+<a href="/create-ad/">ثبت آگهی جدید</a>
+<a href="/support/">پشتیبانی و پیام‌ها</a>
+<a href="/account/password/">🔐 تغییر گذرواژه</a>
+<form method="post" action="/support/logout/">{% csrf_token %}<button type="submit" style="width:100%;padding:13px;background:#713d48;color:white;border:0;border-radius:10px;font-family:inherit">خروج از حساب</button></form>
+{% else %}
+<p>برای استفاده از امکانات حساب کاربری ابتدا وارد شوید.</p>
+<a href="/support/login/">ورود به حساب</a>
+<a href="/support/register/">ثبت‌نام</a>
+{% endif %}
+</div>
+</body>
+</html>

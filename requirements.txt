@@ -1,3 +1,5 @@
-Flask
-gunicorn
-requests
+Django==6.1.4
+Pillow>=10.0.0
+requests>=2.31.0
+python-telegram-bot>=20.0
+gunicorn>=23.0.0

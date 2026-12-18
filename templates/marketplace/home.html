@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}فروشگاه | لوکاس شاپ{% endblock %}
+
+{% block content %}
+
+<style>
+.market-hero {
+    background:linear-gradient(135deg,#171717,#292011);
+    border:1px solid #725522;
+    border-radius:18px;
+    padding:28px 15px;
+    text-align:center;
+    margin-bottom:28px;
+}
+.market-hero h1 {color:#e7bd60;font-size:27px;}
+.market-muted {color:#aaa;}
+
+.market-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+}
+
+.market-card {
+    background:#171717;
+    border:1px solid #493a20;
+    border-radius:14px;
+    padding:10px;
+    color:white;
+    min-width:0;
+    overflow:hidden;
+    transition:.2s;
+}
+.market-card:hover {
+    border-color:#e7bd60;
+    transform:translateY(-3px);
+}
+
+.market-gallery {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:5px;
+    margin-bottom:10px;
+}
+
+.market-gallery img {
+    width:100%;
+    height:95px;
+    object-fit:cover;
+    border-radius:8px;
+    background:#252525;
+    transition:transform .25s;
+}
+
+.market-gallery img:hover {
+    transform:scale(1.12);
+    position:relative;
+    z-index:2;
+}
+
+.market-title {
+    color:#e7bd60;
+    font-size:15px;
+    margin:8px 0;
+}
+
+.market-code {
+    color:#aaa;
+    font-size:12px;
+}
+
+
+
+
+.market-type {
+    color:#bbb;
+    font-size:12px;
+}
+
+.market-price {
+    color:#83dda0;
+    font-weight:bold;
+    font-size:16px;
+    margin:10px 0;
+}
+
+.market-link {
+    display:block;
+    text-align:center;
+    text-decoration:none;
+    color:white;
+    background:#795c25;
+    border-radius:8px;
+    padding:10px 5px;
+    font-size:13px;
+}
+
+@media(max-width:360px) {
+    .market-grid {gap:8px;}
+    .market-card {padding:7px;}
+    .market-gallery img {height:75px;}
+    .market-title {font-size:13px;}
+}
+</style>
+
+<section class="market-hero">
+    <h1>به لوکاس شاپ خوش آمدید</h1>
+    <p class="market-muted">
+        خرید و فروش اکانت و کلن کلش آف کلنز
+    </p>
+
+    {% if user.is_authenticated %}
+        <a class="btn" href="{% url 'marketplace:create_listing' %}">
+            ثبت آگهی
+        </a>
+    {% else %}
+        <a class="btn" href="/login/">ورود برای ثبت آگهی</a>
+    {% endif %}
+</section>
+
+<h2>آگهی‌های فروشگاه</h2>
+
+<div class="market-grid">
+
+{% for item in listings %}
+
+<article class="market-card">
+
+    <a href="{% url 'marketplace:listing_detail' item.pk %}"
+       style="text-decoration:none;color:inherit;">
+
+        <div class="market-gallery">
+            {% for photo in item.images.all %}
+                {% if forloop.counter <= 6 %}
+                    <img src="{{ photo.image.url }}"
+                         alt="{{ item.title }}">
+                {% endif %}
+            {% empty %}
+                <div style="grid-column:1/-1;text-align:center;padding:35px;color:#888;">
+                    بدون تصویر
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3 class="market-title">{{ item.title }}</h3>
+
+        <p class="market-code">
+            کد آگهی: #{{ item.pk }}
+        </p>
+
+
+        <p class="market-price">
+            {{ item.price|intcomma:False }} تومان
+        </p>
+
+    </a>
+
+    <a class="market-link"
+       href="{% url 'marketplace:listing_detail' item.pk %}">
+        مشاهده جزئیات آگهی
+    </a>
+
+    <form method="post" action="{% url 'marketplace:add_to_cart' item.pk %}" style="margin-top:8px">
+        {% csrf_token %}
+        <button type="submit" class="market-link" style="width:100%;border:0;cursor:pointer">
+            🛒 افزودن به سبد خرید
+        </button>
+    </form>
+
+</article>
+
+{% empty %}
+
+<p class="market-muted">هنوز آگهی تأییدشده‌ای ثبت نشده است.</p>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}

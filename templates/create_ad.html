@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثبت آگهی | لوکاس شاپ</title>
+<style>
+body{background:#101827;color:white;font-family:tahoma;padding:20px}
+.card{max-width:500px;margin:30px auto;background:#1c293c;padding:25px;border-radius:18px}
+input,textarea,select{width:100%;padding:13px;margin:10px 0;border:0;border-radius:9px;box-sizing:border-box}
+button{width:100%;padding:15px;background:#e5ad36;border:0;border-radius:10px;font-weight:bold}
+a{color:#e5ad36}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>📢 ثبت آگهی اکانت</h2>
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+{{ form.as_p }}
+<button type="submit">ثبت آگهی</button>
+
+<div style="margin:30px 0;text-align:center;">
+    <button type="submit"
+        style="width:100%;padding:16px;background:#d4a017;
+        color:#000;border:none;border-radius:12px;
+        font-size:18px;font-weight:bold;cursor:pointer;">
+        ثبت نهایی آگهی
+    </button>
+</div>
+\n</form>
+<br><a href="/">بازگشت به خانه</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}سبد خرید | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<style>
+.cart-box{
+    background:#171717;
+    border:1px solid #493a20;
+    border-radius:18px;
+    padding:18px;
+    margin:15px 0;
+}
+.cart-item{
+    display:flex;
+    gap:13px;
+    align-items:center;
+    border-bottom:1px solid #333;
+    padding:17px 0;
+}
+.cart-item img{
+    width:85px;
+    height:85px;
+    object-fit:cover;
+    border-radius:12px;
+    background:#252525;
+}
+.cart-info{flex:1;min-width:0}
+.cart-info h3{
+    color:#e7bd60;
+    margin:0 0 10px;
+    font-size:16px;
+}
+.cart-info p{margin:7px 0;color:#ccc}
+.cart-code{color:#aaa;font-size:13px}
+.cart-section{
+    display:inline-block;
+    background:#29251b;
+    color:#e7bd60;
+    border:1px solid #514329;
+    padding:5px 10px;
+    border-radius:8px;
+    font-size:12px;
+    margin-top:5px;
+}
+.cart-price{color:#83dda0!important;font-weight:bold}
+.cart-remove{
+    background:#612b2b;
+    color:white;
+    border:0;
+    border-radius:9px;
+    padding:9px 12px;
+}
+.cart-summary{
+    background:#111;
+    border:1px solid #383838;
+    border-radius:14px;
+    padding:16px;
+    margin-top:22px;
+}
+.summary-row{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 0;
+    border-bottom:1px solid #303030;
+    color:#ddd;
+}
+.summary-row:last-child{border-bottom:0}
+.summary-value{font-weight:bold;white-space:nowrap}
+.fee-value{color:#e7bd60}
+.final-row{
+    color:#83dda0;
+    font-size:19px;
+    font-weight:bold;
+    padding-top:17px;
+}
+.pay-btn{
+    display:block;
+    width:100%;
+    margin-top:18px;
+    padding:16px;
+    border:0;
+    border-radius:13px;
+    background:#e7bd60;
+    color:#111;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.cart-empty{
+    text-align:center;
+    padding:45px 10px;
+    color:#aaa;
+}
+@media(max-width:450px){
+    .cart-item{gap:9px}
+    .cart-item img{width:68px;height:68px}
+    .cart-info h3{font-size:14px}
+    .cart-remove{padding:8px;font-size:12px}
+}
+</style>
+
+<div class="cart-box">
+    <h1 style="color:#e7bd60;font-size:23px">🛒 سبد خرید من</h1>
+
+    {% for item in cart_items %}
+        <div class="cart-item">
+
+            {% with photo=item.images.first %}
+                {% if photo %}
+                    <img src="{{ photo.image.url }}" alt="{{ item.title }}">
+                {% else %}
+                    <div style="width:85px;height:85px;background:#252525;border-radius:10px;display:grid;place-items:center">📦</div>
+                {% endif %}
+            {% endwith %}
+
+            <div class="cart-info">
+                <h3>{{ item.title }}</h3>
+
+                <div class="cart-code">
+                    کد آگهی: #{{ item.pk }}
+                </div>
+
+                <div class="cart-section">
+                    قسمت: {{ item.get_listing_type_display }}
+                </div>
+
+                <p class="cart-price">
+                    {{ item.price|intcomma:False }} تومان
+                </p>
+
+                <a class="btn" href="{% url 'marketplace:listing_detail' item.pk %}">
+                    مشاهده آگهی
+                </a>
+            </div>
+
+            <form method="post" action="{% url 'marketplace:remove_from_cart' item.pk %}">
+                {% csrf_token %}
+                <button class="cart-remove" type="submit">حذف</button>
+            </form>
+        </div>
+    {% empty %}
+        <div class="cart-empty">
+            <div style="font-size:55px">🛒</div>
+            <h3>سبد خرید شما خالی است</h3>
+            <p>از فروشگاه آگهی موردنظرتان را انتخاب کنید.</p>
+            <a class="btn" href="{% url 'marketplace:home' %}">
+                مشاهده آگهی‌ها
+            </a>
+        </div>
+    {% endfor %}
+
+    {% if cart_items %}
+        <div class="cart-summary">
+            <h3 style="color:#e7bd60;margin-top:0">صورت‌حساب خرید</h3>
+
+            <div class="summary-row">
+                <span>مجموع قیمت آگهی‌ها</span>
+                <span class="summary-value">
+                    {{ cart_subtotal|intcomma:False }} تومان
+                </span>
+            </div>
+
+            <div class="summary-row">
+                <span>کارمزد خرید (۷٪)</span>
+                <span class="summary-value fee-value">
+                    {{ cart_fee|intcomma:False }} تومان
+                </span>
+            </div>
+
+            <div class="summary-row final-row">
+                <span>مبلغ قابل پرداخت</span>
+                <span class="summary-value">
+                    {{ cart_total|intcomma:False }} تومان
+                </span>
+            </div>
+
+            <button class="pay-btn" type="button"
+                    onclick="alert('درگاه پرداخت لوکاس شاپ به‌زودی متصل می‌شود.')">
+                💳 پرداخت
+            </button>
+
+            <p style="color:#888;font-size:12px;text-align:center;line-height:2;margin-bottom:0">
+                درگاه پرداخت آنلاین به‌زودی فعال خواهد شد.
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

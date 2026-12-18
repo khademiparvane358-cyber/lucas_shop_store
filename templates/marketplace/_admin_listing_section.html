@@ -1,0 +1,103 @@
+{% load humanize %}
+<h2>{{ heading }}</h2>
+
+{% for item in items %}
+<div class="manage-card">
+    <h3>{{ item.title }}</h3>
+
+    <p>نوع: {{ item.get_listing_type_display }}</p>
+    <p>فروشنده: {{ item.owner.username }}</p>
+    <p>آیدی تلگرام: <span dir="ltr">{{ item.contact }}</span></p>
+    <p>قیمت: {{ item.price|intcomma:False }} تومان</p>
+    <p>وضعیت: {{ item.get_status_display }}</p>
+    <p>تاریخ ثبت: {{ item.created_at|date:"Y/m/d - H:i" }}</p>
+    <p>تاریخ انقضا: {{ item.expires_at|date:"Y/m/d - H:i"|default:"ثبت نشده" }}</p>
+
+    {% if item.listing_type == "account" %}
+        <h4>مشخصات اکانت</h4>
+        <p>اسم اکانت: {{ item.account_name }}</p>
+        <p>تاون هال: {{ item.town_hall }}</p>
+        <p>بیلدر هال: {{ item.get_builder_hall_display }}</p>
+        <p>پادشاه بربر: {{ item.barbarian_king }}</p>
+        <p>ملکه کماندار: {{ item.archer_queen }}</p>
+        <p>نگهبان بزرگ: {{ item.grand_warden }}</p>
+        <p>قهرمان سلطنتی: {{ item.royal_champion }}</p>
+        <p>تگ اکانت: <span dir="ltr">{{ item.account_tag }}</span></p>
+        <p>وضعیت سوپرسل: {{ item.get_supercell_status_display }}</p>
+        <p>تغییر نام: {{ item.get_rename_type_display }}</p>
+        <p>جم تغییر نام: {{ item.get_rename_gems_display }}</p>
+    {% else %}
+        <h4>مشخصات کلن</h4>
+        <p>اسم کلن: {{ item.clan_name }}</p>
+        <p>تگ کلن: <span dir="ltr">{{ item.clan_tag }}</span></p>
+        <p>لول کلن: {{ item.clan_level }}</p>
+        <p>لیگ جنگ: {{ item.get_war_league_display }}</p>
+        <p>سطح پایتخت: {{ item.get_capital_level_display }}</p>
+    {% endif %}
+
+    <p>توضیحات: {{ item.description }}</p>
+
+    {% if item.rejection_note %}
+        <p>دلیل رد: {{ item.rejection_note }}</p>
+    {% endif %}
+
+    <h4>تصاویر</h4>
+    {% for photo in item.images.all %}
+        <a href="{{ photo.image.url }}" target="_blank">
+            <img class="manage-image" src="{{ photo.image.url }}" alt="تصویر آگهی">
+        </a>
+    {% empty %}
+        <p>تصویری ثبت نشده است.</p>
+    {% endfor %}
+
+    <hr>
+
+    <a class="edit-link" href="{% url 'marketplace:edit_listing' item.pk %}">
+        ویرایش آگهی
+    </a>
+
+    {% if section_type != "expired" and section_type != "sold" %}
+        <form method="post"
+              action="{% url 'marketplace:moderate_listing' item.pk %}"
+              style="display:inline"
+              onsubmit="return confirm('آگهی منقضی شود؟');">
+            {% csrf_token %}
+            <button class="manage-btn expire" name="action" value="expire">
+                منقضی کردن
+            </button>
+        </form>
+    {% endif %}
+
+    {% if section_type == "pending" or section_type == "rejected" %}
+        <form method="post" action="{% url 'marketplace:moderate_listing' item.pk %}">
+            {% csrf_token %}
+            <button class="manage-btn approve" name="action" value="approve">
+                تأیید آگهی
+            </button>
+        </form>
+
+        <form method="post" action="{% url 'marketplace:moderate_listing' item.pk %}">
+            {% csrf_token %}
+            <textarea name="rejection_note" rows="3" maxlength="2000"
+                      placeholder="دلیل رد آگهی را بنویسید" required></textarea>
+            <br>
+            <button class="manage-btn reject" name="action" value="reject">
+                رد آگهی
+            </button>
+        </form>
+    {% endif %}
+
+    {% if section_type == "approved" %}
+        <form method="post"
+              action="{% url 'marketplace:moderate_listing' item.pk %}"
+              onsubmit="return confirm('فروش این آگهی ثبت شود؟');">
+            {% csrf_token %}
+            <button class="manage-btn sold" name="action" value="sold">
+                ثبت به‌عنوان فروخته‌شده
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% empty %}
+<div class="manage-card">موردی در این بخش وجود ندارد.</div>
+{% endfor %}

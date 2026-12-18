@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}{{ item.title }} | لوکاس شاپ{% endblock %}
+
+{% block content %}
+
+<style>
+.detail-card {
+    background:#171717;
+    color:white;
+    border:1px solid #59451e;
+    border-radius:16px;
+    padding:20px;
+    margin:20px 0;
+}
+.detail-card h1,.detail-card h2 {
+    color:#e7bd60;
+}
+.detail-price {
+    color:#83dda0;
+    font-size:23px;
+    font-weight:bold;
+}
+.detail-gallery {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+}
+.detail-gallery img {
+    width:100%;
+    height:220px;
+    object-fit:contain;
+    background:#252525;
+    border-radius:12px;
+}
+.detail-row {
+    border-bottom:1px solid #393939;
+    padding:11px 0;
+}
+.detail-label {
+    color:#e7bd60;
+}
+@media(max-width:500px) {
+    .detail-gallery img {height:145px;}
+}
+</style>
+
+<div class="detail-card">
+
+    <h1>{{ item.title }}</h1>
+
+    <p>کد آگهی: #{{ item.pk }}</p>
+
+
+    <p class="detail-price">
+        {{ item.price|intcomma:False }} تومان
+    </p>
+
+    <hr>
+
+    <h2>تصاویر آگهی</h2>
+
+    <div class="detail-gallery">
+        {% for photo in item.images.all %}
+            <a href="{{ photo.image.url }}" target="_blank">
+                <img src="{{ photo.image.url }}" alt="{{ item.title }}">
+            </a>
+        {% empty %}
+            <p>تصویری ثبت نشده است.</p>
+        {% endfor %}
+    </div>
+
+    <hr>
+
+    {% if item.listing_type == "account" %}
+
+        <h2>مشخصات کامل اکانت</h2>
+
+        <div class="detail-row">
+            <span class="detail-label">اسم اکانت:</span>
+            {{ item.account_name|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">تاون هال:</span>
+            {{ item.town_hall|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">بیلدر هال:</span>
+            {{ item.get_builder_hall_display|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">پادشاه بربر:</span>
+            {{ item.barbarian_king|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">ملکه کماندار:</span>
+            {{ item.archer_queen|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">نگهبان بزرگ:</span>
+            {{ item.grand_warden|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">قهرمان سلطنتی:</span>
+            {{ item.royal_champion|default:"ثبت نشده" }}
+        </div>
+
+
+
+        <div class="detail-row">
+            <span class="detail-label">وضعیت سوپرسل:</span>
+            {{ item.get_supercell_status_display|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">تغییر نام:</span>
+            {{ item.get_rename_type_display|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">جم تغییر نام:</span>
+            {{ item.get_rename_gems_display|default:"ثبت نشده" }}
+        </div>
+
+    {% else %}
+
+        <h2>مشخصات کامل کلن</h2>
+
+        <div class="detail-row">
+            <span class="detail-label">اسم کلن:</span>
+            {{ item.clan_name|default:"ثبت نشده" }}
+        </div>
+
+
+
+        <div class="detail-row">
+            <span class="detail-label">لول کلن:</span>
+            {{ item.clan_level|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">لیگ جنگ:</span>
+            {{ item.get_war_league_display|default:"ثبت نشده" }}
+        </div>
+
+        <div class="detail-row">
+            <span class="detail-label">سطح پایتخت:</span>
+            {{ item.get_capital_level_display|default:"ثبت نشده" }}
+        </div>
+
+    {% endif %}
+
+    <hr>
+
+
+<form method="post" action="{% url 'marketplace:add_to_cart' item.pk %}" style="margin:20px 0">
+    {% csrf_token %}
+    <button type="submit" class="btn" style="width:100%;background:#f6bd42;color:#111">
+        🛒 افزودن به سبد خرید
+    </button>
+</form>
+
+<h2>توضیحات فروشنده</h2>
+
+    <p>{{ item.description|linebreaksbr }}</p>
+
+    <p>
+        تاریخ ثبت:
+        {{ item.created_at|date:"Y/m/d - H:i" }}
+    </p>
+
+    <p style="color:#aaa;">
+        برای اطلاعات تماس و خرید، از بخش پشتیبانی لوکاس شاپ اقدام کنید.
+    </p>
+
+    <a href="{% url 'marketplace:home' %}" class="btn">بازگشت به فروشگاه</a>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}مدیریت کاربران | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<div class="profile-box">
+    <h2>مدیریت کاربران سایت</h2>
+
+    <p>تعداد کاربران: {{ users.count }}</p>
+
+    {% for item in users %}
+        <div class="profile-box">
+            <h3>{{ item.username }}</h3>
+            <p>ایمیل: {{ item.email|default:"ثبت نشده" }}</p>
+            <p>تاریخ عضویت: {{ item.date_joined|date:"Y/m/d H:i" }}</p>
+
+            <a class="profile-btn"
+               href="{% url 'accounts:user_detail' item.id %}">
+                مشاهده اطلاعات کاربر
+            </a>
+        </div>
+    {% empty %}
+        <p>هنوز کاربری ثبت‌نام نکرده است.</p>
+    {% endfor %}
+</div>
+{% endblock %}

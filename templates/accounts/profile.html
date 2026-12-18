@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}حساب کاربری | لوکاس شاپ{% endblock %}
+
+{% block content %}
+
+<style>
+.profile-box {
+    background:#171717;
+    border:1px solid #55421f;
+    border-radius:15px;
+    padding:20px;
+    margin:15px 0;
+    color:#fff;
+}
+.profile-box h2 {
+    color:#e7bd60;
+}
+.profile-btn {
+    display:inline-block;
+    background:#795c25;
+    color:white;
+    text-decoration:none;
+    padding:10px 16px;
+    border-radius:9px;
+    margin:5px;
+}
+.admin-btn {
+    background:#a87919;
+}
+.profile-image {
+    width:100px;
+    height:100px;
+    object-fit:cover;
+    border-radius:10px;
+    margin:5px;
+}
+.status-text {
+    color:#e7bd60;
+    font-weight:bold;
+}
+.detail {
+    margin:8px 0;
+    overflow-wrap:anywhere;
+}
+.rejection {
+    color:#ff9999;
+    background:#351d20;
+    padding:12px;
+    border-radius:9px;
+}
+</style>
+
+<div class="profile-box">
+    <h1>حساب کاربری</h1>
+
+    <p>نام کاربری: {{ user.username }}</p>
+    <p>ایمیل: {{ user.email|default:"ثبت نشده" }}</p>
+
+    <p>شماره تلفن:
+        {{ user_profile.phone|default:"ثبت نشده" }}
+    </p>
+
+    <p>آیدی تلگرام:
+        <span dir="ltr">{{ user_profile.telegram_id|default:"ثبت نشده" }}</span>
+    </p>
+
+    <a class="profile-btn" href="{% url 'accounts:edit_profile' %}">
+        ویرایش اطلاعات حساب
+    </a>
+
+    <a class="profile-btn" href="{% url 'accounts:change_password' %}">
+        تغییر رمز عبور
+    </a>
+
+    <a class="profile-btn"
+       href="{% url 'marketplace:create_listing' %}">
+        ثبت آگهی جدید
+    </a>
+
+    <a class="profile-btn"
+       href="{% url 'marketplace:my_listings' %}">
+        آگهی‌های من
+    </a>
+
+    {% if is_main_admin %}
+        <a class="profile-btn admin-btn"
+           href="{% url 'accounts:users_list' %}">
+            مدیریت کاربران سایت
+        </a>
+
+        <a class="profile-btn admin-btn"
+           href="{% url 'marketplace:manage_listings' %}">
+            مدیریت آگهی‌ها
+            ({{ pending_count }} آگهی منتظر بررسی)
+        </a>
+    {% endif %}
+
+    <form method="post"
+          action="{% url 'accounts:logout' %}"
+          style="margin-top:15px">
+        {% csrf_token %}
+        <button type="submit">خروج از حساب</button>
+    </form>
+</div>
+
+<h2>تمام آگهی‌های من</h2>
+
+{% for item in listings %}
+
+<div class="profile-box">
+
+    <h2>{{ item.title }}</h2>
+
+    <p class="detail">
+        نوع آگهی: {{ item.get_listing_type_display }}
+    </p>
+
+    <p class="detail">
+        قیمت: {{ item.price|intcomma:False }} تومان
+    </p>
+
+    <p class="detail status-text">
+        وضعیت: {{ item.get_status_display }}
+    </p>
+
+    <hr>
+
+    {% if item.listing_type == "account" %}
+
+        <h3>مشخصات اکانت</h3>
+
+        <p class="detail">
+            تاون هال: {{ item.town_hall|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            بیلدر هال: {{ item.get_builder_hall_display|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            پادشاه بربر: {{ item.barbarian_king|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            ملکه کماندار: {{ item.archer_queen|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            نگهبان بزرگ: {{ item.grand_warden|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            قهرمان سلطنتی: {{ item.royal_champion|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            تگ اکانت:
+            <span dir="ltr">{{ item.account_tag|default:"ثبت نشده" }}</span>
+        </p>
+
+        <p class="detail">
+            وضعیت سوپرسل:
+            {{ item.get_supercell_status_display|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            تغییر نام: {{ item.get_rename_type_display|default:"ثبت نشده" }}
+        </p>
+
+        <p class="detail">
+            جم تغییر نام: {{ item.get_rename_gems_display|default:"ثبت نشده" }}
+        </p>
+
+    {% endif %}
+
+    <hr>
+
+    <h3>توضیحات آگهی</h3>
+    <p>{{ item.description|linebreaksbr }}</p>
+
+    <p class="detail">
+        آیدی تلگرام فروشنده:
+        <span dir="ltr">{{ item.contact }}</span>
+    </p>
+
+    <p class="detail">
+        تاریخ ثبت: {{ item.created_at|date:"Y/m/d - H:i" }}
+    </p>
+
+    {% if item.status == "rejected" and item.rejection_note %}
+        <div class="rejection">
+            <strong>دلیل رد آگهی:</strong>
+            <p>{{ item.rejection_note }}</p>
+        </div>
+    {% endif %}
+
+    <h3>تصاویر آگهی</h3>
+
+    {% for photo in item.images.all %}
+        <a href="{{ photo.image.url }}" target="_blank">
+            <img class="profile-image"
+                 src="{{ photo.image.url }}"
+                 alt="تصویر آگهی">
+        </a>
+    {% empty %}
+        <p>برای این آگهی تصویری ثبت نشده است.</p>
+    {% endfor %}
+
+    <br>
+
+    <a class="profile-btn"
+       href="{% url 'marketplace:my_listings' %}">
+        مدیریت این آگهی
+    </a>
+
+</div>
+
+{% empty %}
+
+<div class="profile-box">
+    هنوز آگهی‌ای ثبت نکرده‌اید.
+</div>
+
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,79 @@
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+.env
+*.env
+venv/
+.venv/
+staticfiles/
+media/
+*.log
+.DS_Store
+
+# Backups and old versions
+backup*/
+backups/
+*_backup*
+*BACKUP*
+app_BEFORE_*.py
+app_BROKEN*.py
+app_FAILED*.py
+templates_backup*/
+*.tar.gz
+
+# Old Python versions and backups
+app_before_*.py
+app_broken*.py
+app_failed*.py
+*_backup*
+*backup*
+*BEFORE*
+*BACKUP*
+templates/*backup*
+templates/*BEFORE*
+
+# Additional local backups
+*_before_*.py
+*_before*.py
+**/*backup*
+config/settings_before_hosting.py
+
+# Legacy Flask application
+app.py
+
+# Legacy Flask application
+app.py
+
+# Local databases and all database backups
+*.db
+*.db.*
+*.sqlite
+*.sqlite3
+*.sqlite3.*
+
+# Old backups (case-sensitive variants)
+*before*
+*BEFORE*
+*Before*
+*backup*
+*BACKUP*
+*Backup*
+*broken*
+*BROKEN*
+*failed*
+*FAILED*
+
+# Backup folders
+templates_backup*/
+
+# Temporary and editor backup files
+*.bak
+*.tmp
+*.log
+files.txt
+__pycache__/
+*.py[cod]
+*.bak*
+*.tmp
+.txt

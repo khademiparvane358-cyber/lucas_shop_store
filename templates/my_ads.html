@@ -1,0 +1,22 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>آگهی‌های من</title>
+</head>
+<body>
+<h2>📋 آگهی‌های من</h2>
+{% for ad in ads %}
+<div>
+<h3>{{ ad.account_name }}</h3>
+<p>تاون هال: {{ ad.town_hall }}</p>
+<p>قیمت: {{ ad.price|intcomma:False }}</p>
+<p>وضعیت: {% if ad.approved %}تأیید شده{% else %}در انتظار تأیید{% endif %}</p>
+</div>
+{% empty %}
+<p>هنوز آگهی ثبت نکرده‌اید.</p>
+{% endfor %}
+<a href="/">خانه</a>
+</body>
+</html>

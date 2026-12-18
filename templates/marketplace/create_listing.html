@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+{% block title %}ثبت آگهی | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<style>
+.listing-box {
+    max-width: 760px;
+    margin: 25px auto;
+    padding: 22px;
+    background: #151515;
+    border: 1px solid #39301c;
+    border-radius: 18px;
+    color: #fff;
+}
+.listing-box h1 {
+    color: #e6b84a;
+    text-align: center;
+}
+.listing-box h3 {
+    color: #e6b84a;
+    margin-top: 25px;
+}
+.listing-field {
+    margin-bottom: 18px;
+}
+.listing-field label,
+.image-slot label {
+    display: block;
+    margin-bottom: 9px;
+    color: #e6b84a;
+    font-weight: bold;
+}
+.listing-field input,
+.listing-field select,
+.listing-field textarea,
+.image-slot input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #222;
+    border: 1px solid #454545;
+    color: white;
+    padding: 13px;
+    border-radius: 9px;
+}
+.form-error {
+    color: #ff7777;
+    font-size: 13px;
+    margin-top: 6px;
+}
+.listing-submit {
+    width: 100%;
+    border: 0;
+    background: linear-gradient(90deg,#bd8522,#f4d276);
+    color: #171717;
+    font-weight: bold;
+    font-size: 17px;
+    padding: 15px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.image-section {
+    border: 1px solid #514324;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 20px 0;
+}
+.image-slot {
+    background: #202020;
+    border: 1px solid #49402c;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 14px 0;
+}
+.image-slot img {
+    display: block;
+    width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+    margin-top: 10px;
+    border-radius: 8px;
+}
+.muted {
+    color: #aaa;
+    font-size: 13px;
+}
+.counter {
+    text-align: left;
+    color: #aaa;
+    font-size: 12px;
+}
+.hidden-section {
+    display: none;
+}
+.required-mark {
+    color: #ff7777;
+}
+</style>
+
+<div class="listing-box">
+
+    <h1>{{ page_title|default:"ثبت آگهی جدید" }}</h1>
+
+    <p class="muted" style="text-align:center">
+        آگهی شما پس از ثبت برای بررسی مدیر ارسال می‌شود.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="form-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="listing-field">
+            <label>نوع آگهی</label>
+            {{ form.listing_type }}
+            <div class="form-error">{{ form.listing_type.errors }}</div>
+        </div>
+
+        <div id="details-fields">
+
+            <div class="listing-field">
+                <label>عنوان آگهی</label>
+                {{ form.title }}
+                <div class="form-error">{{ form.title.errors }}</div>
+            </div>
+
+            <!-- مشخصات اکانت -->
+            <div id="account-fields" class="hidden-section">
+
+                <h3>مشخصات اکانت</h3>
+
+                <div class="listing-field">
+                    <label>اسم اکانت</label>
+                    {{ form.account_name }}
+                    <div class="form-error">{{ form.account_name.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>تاون هال</label>
+                    {{ form.town_hall }}
+                    <div class="form-error">{{ form.town_hall.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>بیلدر هال</label>
+                    {{ form.builder_hall }}
+                    <div class="form-error">{{ form.builder_hall.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>لول اکانت</label>
+                    {{ form.account_level }}
+                    <div class="form-error">{{ form.account_level.errors }}</div>
+                </div>
+
+                <h3>سطح قهرمان‌ها</h3>
+
+                {% for field in form %}
+                    {% if field.name == "barbarian_king" or field.name == "archer_queen" or field.name == "grand_warden" or field.name == "royal_champion" %}
+                        <div class="listing-field" id="wrap-{{ field.name }}">
+                            <label>{{ field.label }}</label>
+                            {{ field }}
+                            <div class="form-error">{{ field.errors }}</div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="listing-field">
+                    <label>تگ اکانت کلش</label>
+                    {{ form.account_tag }}
+                    <div class="form-error">{{ form.account_tag.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>تغییر نام</label>
+                    {{ form.rename_type }}
+                    <div class="form-error">{{ form.rename_type.errors }}</div>
+                </div>
+
+                <div class="listing-field hidden-section" id="gems-field">
+                    <label>تعداد جم تغییر نام</label>
+                    {{ form.rename_gems }}
+                    <div class="form-error">{{ form.rename_gems.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>وضعیت سوپرسل</label>
+                    {{ form.supercell_status }}
+                    <div class="form-error">{{ form.supercell_status.errors }}</div>
+                </div>
+
+                <div class="image-section">
+                    <h3>تصاویر اجباری اکانت</h3>
+                    <p class="muted">
+                        هر تصویر را در قسمت مخصوص خودش انتخاب کنید.
+                    </p>
+
+                    {% for field in form %}
+                        {% if field.name == "image_main_village" or field.name == "image_builder_village" or field.name == "image_main_profile" or field.name == "image_builder_profile" or field.name == "image_hero_ability_1" or field.name == "image_hero_ability_2" %}
+                            <div class="image-slot">
+                                <label>{{ field.label }}</label>
+                                {{ field }}
+                                <div class="form-error">{{ field.errors }}</div>
+                                <div class="preview"></div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- مشخصات کلن -->
+            <div id="clan-fields" class="hidden-section">
+
+                <h3>مشخصات کلن</h3>
+
+                <div class="listing-field">
+                    <label>اسم کلن</label>
+                    {{ form.clan_name }}
+                    <div class="form-error">{{ form.clan_name.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>تگ کلن</label>
+                    {{ form.clan_tag }}
+                    <small class="muted">نمونه: #ABC123</small>
+                    <div class="form-error">{{ form.clan_tag.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>لول کلن (۱ تا ۵۰)</label>
+                    {{ form.clan_level }}
+                    <div class="form-error">{{ form.clan_level.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>لیگ جنگ کلن</label>
+                    {{ form.war_league }}
+                    <div class="form-error">{{ form.war_league.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>سطح پایتخت کلن</label>
+                    {{ form.capital_level }}
+                    <div class="form-error">{{ form.capital_level.errors }}</div>
+                </div>
+
+                <div class="image-section">
+                    <h3>تصاویر کلن</h3>
+
+                    <p class="muted">
+                        سه تصویر اول اجباری هستند. تصویر چهارم اختیاری است.
+                    </p>
+
+                    <div class="image-slot">
+                        <label>
+                            ۱. عکس پروفایل کلن
+                            <span class="required-mark">*</span>
+                        </label>
+                        {{ form.clan_profile_image }}
+                        <div class="form-error">{{ form.clan_profile_image.errors }}</div>
+                        <div class="preview"></div>
+                    </div>
+
+                    <div class="image-slot">
+                        <label>
+                            ۲. عکس پایتخت کلن
+                            <span class="required-mark">*</span>
+                        </label>
+                        {{ form.clan_capital_image }}
+                        <div class="form-error">{{ form.clan_capital_image.errors }}</div>
+                        <div class="preview"></div>
+                    </div>
+
+                    <div class="image-slot">
+                        <label>
+                            ۳. عکس لیگ جنگ کلن
+                            <span class="required-mark">*</span>
+                        </label>
+                        {{ form.clan_war_image }}
+                        <div class="form-error">{{ form.clan_war_image.errors }}</div>
+                        <div class="preview"></div>
+                    </div>
+
+                    <div class="image-slot">
+                        <label>۴. عکس دلخواه (اختیاری)</label>
+                        {{ form.clan_extra_image }}
+                        <div class="form-error">{{ form.clan_extra_image.errors }}</div>
+                        <div class="preview"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قیمت و توضیحات -->
+            <div class="listing-field">
+                <label>قیمت به تومان</label>
+                {{ form.price }}
+                <small class="muted">حداکثر ۵۰ میلیون تومان</small>
+                <div class="form-error">{{ form.price.errors }}</div>
+            </div>
+
+            <div class="listing-field">
+                <label>توضیحات</label>
+                {{ form.description }}
+                <div class="counter">
+                    <span id="char-count">۰</span> / ۳۰۰
+                </div>
+                <div class="form-error">{{ form.description.errors }}</div>
+            </div>
+
+            <!-- اطلاعات خصوصی فروشنده -->
+            <div class="image-section">
+                <h3>اطلاعات تماس فروشنده</h3>
+                <p class="muted">
+                    آیدی تلگرام و شماره تلفن فقط در پنل فروشنده و مدیریت نمایش داده می‌شوند.
+                </p>
+
+                <div class="listing-field">
+                    <label>آیدی تلگرام</label>
+                    {{ form.contact }}
+                    <div class="form-error">{{ form.contact.errors }}</div>
+                </div>
+
+                <div class="listing-field">
+                    <label>شماره تلفن</label>
+                    {{ form.phone }}
+                    <div class="form-error">{{ form.phone.errors }}</div>
+                </div>
+            </div>
+
+            <button type="submit" class="listing-submit">
+                {{ submit_text|default:"ثبت آگهی برای بررسی" }}
+            </button>
+
+        </div>
+    </form>
+</div>
+
+<script>
+
+// نمایش عکس‌های ذخیره‌شده قبلی در فرم ویرایش
+document.querySelectorAll(".image-slot input[type=file]").forEach(input => {
+    const imageUrl = input.dataset.currentImage;
+    const preview = input.closest(".image-slot")?.querySelector(".preview");
+
+    if (!imageUrl || !preview) return;
+
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = "تصویر فعلی آگهی";
+    image.style.maxWidth = "180px";
+    image.style.maxHeight = "140px";
+    image.style.objectFit = "contain";
+    image.style.display = "block";
+    image.style.marginTop = "10px";
+
+    preview.appendChild(image);
+
+    input.addEventListener("change", () => {
+        if (!input.files || !input.files.length) return;
+
+        preview.innerHTML = "";
+        const newImage = document.createElement("img");
+        newImage.src = URL.createObjectURL(input.files[0]);
+        newImage.style.maxWidth = "180px";
+        newImage.style.maxHeight = "140px";
+        newImage.style.objectFit = "contain";
+        newImage.style.display = "block";
+        newImage.style.marginTop = "10px";
+        preview.appendChild(newImage);
+    });
+});
+
+const typeField = document.getElementById("id_listing_type");
+const accountFields = document.getElementById("account-fields");
+const clanFields = document.getElementById("clan-fields");
+const detailsFields = document.getElementById("details-fields");
+
+function updateType() {
+    const selected = typeField.value;
+    const isAccount = selected === "account";
+    const isClan = selected === "clan";
+    const validType = isAccount || isClan;
+
+    detailsFields.style.display = validType ? "block" : "none";
+    accountFields.style.display = isAccount ? "block" : "none";
+    clanFields.style.display = isClan ? "block" : "none";
+
+    function toggleFields(section, enabled) {
+        if (!section) return;
+
+        section.querySelectorAll("input, select, textarea").forEach(input => {
+            input.disabled = !enabled;
+        });
+    }
+
+    toggleFields(accountFields, isAccount);
+    toggleFields(clanFields, isClan);
+
+    const accountImages = [
+        "image_main_village",
+        "image_builder_village",
+        "image_main_profile",
+        "image_builder_profile",
+        "image_hero_ability_1",
+        "image_hero_ability_2"
+    ];
+
+    const clanImages = [
+        "clan_profile_image",
+        "clan_capital_image",
+        "clan_war_image"
+    ];
+
+    accountImages.forEach(name => {
+        const input = document.getElementById("id_" + name);
+        if (input) {
+            input.required = isAccount && !input.dataset.currentImage;
+        }
+    });
+
+    clanImages.forEach(name => {
+        const input = document.getElementById("id_" + name);
+        if (input) {
+            input.required = isClan && !input.dataset.currentImage;
+        }
+    });
+
+    const extraClanImage = document.getElementById("id_clan_extra_image");
+    if (extraClanImage) extraClanImage.required = false;
+}
+
+typeField.addEventListener("change", updateType);
+updateType();
+
+const heroUnlock = {
+    barbarian_king: 4,
+    archer_queen: 8,
+    grand_warden: 11,
+    royal_champion: 13
+};
+
+const heroMax = {
+    4:{barbarian_king:1},
+    5:{barbarian_king:1},
+    6:{barbarian_king:1},
+    7:{barbarian_king:10},
+    8:{barbarian_king:20,archer_queen:10},
+    9:{barbarian_king:30,archer_queen:30},
+    10:{barbarian_king:40,archer_queen:40},
+    11:{barbarian_king:50,archer_queen:50,grand_warden:20},
+    12:{barbarian_king:65,archer_queen:65,grand_warden:40},
+    13:{barbarian_king:75,archer_queen:75,grand_warden:50,royal_champion:25},
+    14:{barbarian_king:85,archer_queen:85,grand_warden:60,royal_champion:30},
+    15:{barbarian_king:90,archer_queen:90,grand_warden:65,royal_champion:40},
+    16:{barbarian_king:95,archer_queen:95,grand_warden:70,royal_champion:45},
+    17:{barbarian_king:100,archer_queen:100,grand_warden:75,royal_champion:50},
+    18:{barbarian_king:110,archer_queen:110,grand_warden:85,royal_champion:55},
+    19:{barbarian_king:115,archer_queen:115,grand_warden:90,royal_champion:60}
+};
+
+const townField = document.getElementById("id_town_hall");
+
+function updateHeroes() {
+    if (!townField) return;
+
+    const town = parseInt(townField.value);
+
+    Object.keys(heroUnlock).forEach(hero => {
+        const wrapper = document.getElementById("wrap-" + hero);
+        const input = document.getElementById("id_" + hero);
+
+        if (!wrapper || !input) return;
+
+        const max = heroMax[town] ? heroMax[town][hero] : null;
+
+        if (!max) {
+            wrapper.style.display = "none";
+            input.value = "";
+            input.required = false;
+        } else {
+            wrapper.style.display = "block";
+            input.required = true;
+            input.min = 0;
+            input.max = max;
+            input.placeholder = "حداکثر سطح مجاز: " + max;
+        }
+    });
+}
+
+if (townField) {
+    townField.addEventListener("change", updateHeroes);
+    updateHeroes();
+}
+
+const renameField = document.getElementById("id_rename_type");
+const gemsField = document.getElementById("gems-field");
+
+function updateGems() {
+    if (!renameField || !gemsField) return;
+
+    gemsField.style.display =
+        renameField.value === "gems" ? "block" : "none";
+}
+
+if (renameField) {
+    renameField.addEventListener("change", updateGems);
+    updateGems();
+}
+
+const priceInput = document.getElementById("id_price");
+
+function formatPrice(value) {
+    const digits = value
+        .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+        .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+        .replace(/[^0-9]/g, "");
+
+    return digits ? Number(digits).toLocaleString("en-US") : "";
+}
+
+if (priceInput) {
+    priceInput.addEventListener("input", function() {
+        this.value = formatPrice(this.value);
+    });
+
+    priceInput.value = formatPrice(priceInput.value);
+
+    priceInput.form.addEventListener("submit", function() {
+        priceInput.value = priceInput.value.replace(/,/g, "");
+    });
+}
+
+const description = document.getElementById("id_description");
+const counter = document.getElementById("char-count");
+
+function updateCounter() {
+    if (description && counter) {
+        counter.textContent = description.value.length;
+    }
+}
+
+if (description) {
+    description.maxLength = 300;
+    description.addEventListener("input", updateCounter);
+    updateCounter();
+}
+
+document.querySelectorAll(".image-slot input[type=file]").forEach(input => {
+    input.addEventListener("change", function() {
+        const box = this.closest(".image-slot");
+        const preview = box.querySelector(".preview");
+        preview.innerHTML = "";
+
+        const file = this.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("لطفاً فقط فایل تصویری انتخاب کنید.");
+            this.value = "";
+            return;
+        }
+
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        preview.appendChild(img);
+    });
+});
+</script>
+{% endblock %}

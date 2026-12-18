@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ثبت‌نام لوکاس شاپ</title>
+<style>
+body{background:#0c0d12;color:white;font-family:tahoma;display:grid;place-items:center;min-height:100vh;margin:0}
+.box{background:#191c27;padding:28px;border-radius:16px;width:min(90%,400px)}
+input{width:100%;box-sizing:border-box;padding:12px;margin:9px 0;background:#10121a;color:white;border:1px solid #444;border-radius:9px}
+button{width:100%;padding:13px;background:#7057db;color:white;border:0;border-radius:9px;font-family:inherit}
+a{color:#9f91ff}
+.errorlist{color:#ff8585}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>ثبت‌نام در لوکاس شاپ</h2>
+<form method="post">
+{% csrf_token %}
+{{ form.as_p }}
+<button type="submit">ساخت حساب</button>
+</form>
+<p>حساب داری؟ <a href="/support/login/">ورود</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}آگهی‌های من | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<style>
+.listing-card {
+    background:#171717;
+    border:1px solid #55421f;
+    border-radius:15px;
+    padding:20px;
+    margin:18px 0;
+    color:white;
+}
+.listing-card h2,.listing-card h3 {color:#e7bd60;}
+.status {color:#e7bd60;font-weight:bold;}
+.action-btn {
+    display:inline-block;
+    padding:10px 15px;
+    margin:5px;
+    border:0;
+    border-radius:8px;
+    cursor:pointer;
+    text-decoration:none;
+    color:white;
+    background:#795c25;
+}
+.delete-btn {background:#853b43;}
+.notice {
+    color:#ff9999;
+    background:#351d20;
+    padding:12px;
+    border-radius:9px;
+}
+.listing-image {
+    width:110px;
+    height:110px;
+    object-fit:cover;
+    border-radius:10px;
+    margin:5px;
+}
+</style>
+
+<h1>آگهی‌های من</h1>
+
+{% for message in messages %}
+<div class="listing-card">{{ message }}</div>
+{% endfor %}
+
+{% for item in listings %}
+<div class="listing-card">
+    <h2>{{ item.title }}</h2>
+    <p>نوع: {{ item.get_listing_type_display }}</p>
+    <p>قیمت: {{ item.price|intcomma:False }} تومان</p>
+    <p class="status">وضعیت: {{ item.get_status_display }}</p>
+
+    {% if item.status == "pending" %}
+        <p>آگهی شما منتظر بررسی مدیر است.</p>
+    {% elif item.status == "approved" %}
+        <p>آگهی شما تأیید شده و در فروشگاه نمایش داده می‌شود.</p>
+    {% elif item.status == "rejected" %}
+        <p class="notice">آگهی شما توسط مدیر رد شده است.</p>
+    {% elif item.status == "expired" %}
+        <p class="notice">آگهی منقضی شده است.</p>
+    {% elif item.status == "sold" %}
+        <p>این آگهی فروخته شده است.</p>
+    {% endif %}
+
+    {% if item.rejection_note %}
+        <div class="notice">
+            <strong>دلیل رد آگهی:</strong>
+            <p>{{ item.rejection_note }}</p>
+        </div>
+    {% endif %}
+
+    <hr>
+
+    {% if item.listing_type == "account" %}
+        <h3>مشخصات اکانت</h3>
+        <p>اسم اکانت: {{ item.account_name|default:"ثبت نشده" }}</p>
+        <p>تاون هال: {{ item.town_hall|default:"ثبت نشده" }}</p>
+        <p>بیلدر هال: {{ item.get_builder_hall_display|default:"ثبت نشده" }}</p>
+        <p>پادشاه بربر: {{ item.barbarian_king|default:"ثبت نشده" }}</p>
+        <p>ملکه کماندار: {{ item.archer_queen|default:"ثبت نشده" }}</p>
+        <p>نگهبان بزرگ: {{ item.grand_warden|default:"ثبت نشده" }}</p>
+        <p>قهرمان سلطنتی: {{ item.royal_champion|default:"ثبت نشده" }}</p>
+        <p>تگ اکانت: <span dir="ltr">{{ item.account_tag|default:"ثبت نشده" }}</span></p>
+        <p>وضعیت سوپرسل: {{ item.get_supercell_status_display|default:"ثبت نشده" }}</p>
+        <p>تغییر نام: {{ item.get_rename_type_display|default:"ثبت نشده" }}</p>
+        <p>جم تغییر نام: {{ item.get_rename_gems_display|default:"ثبت نشده" }}</p>
+    {% else %}
+        <h3>مشخصات کلن</h3>
+        <p>اسم کلن: {{ item.clan_name|default:"ثبت نشده" }}</p>
+        <p>تگ کلن: <span dir="ltr">{{ item.clan_tag|default:"ثبت نشده" }}</span></p>
+        <p>لول کلن: {{ item.clan_level|default:"ثبت نشده" }}</p>
+        <p>لیگ جنگ: {{ item.get_war_league_display|default:"ثبت نشده" }}</p>
+        <p>سطح پایتخت: {{ item.get_capital_level_display|default:"ثبت نشده" }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>توضیحات</h3>
+    <p>{{ item.description|linebreaksbr }}</p>
+    <p>آیدی تلگرام: <span dir="ltr">{{ item.contact }}</span></p>
+    <p>تاریخ ثبت: {{ item.created_at|date:"Y/m/d - H:i" }}</p>
+
+    {% if item.expires_at %}
+        <p>تاریخ انقضا: {{ item.expires_at|date:"Y/m/d - H:i" }}</p>
+    {% endif %}
+
+    <h3>تصاویر آگهی</h3>
+    {% for photo in item.images.all %}
+        <a href="{{ photo.image.url }}" target="_blank">
+            <img class="listing-image" src="{{ photo.image.url }}" alt="تصویر آگهی">
+        </a>
+    {% empty %}
+        <p>تصویری ثبت نشده است.</p>
+    {% endfor %}
+
+    <hr>
+
+    {% if item.status != "expired" and item.status != "sold" %}
+        <a class="action-btn" href="{% url 'marketplace:edit_listing' item.pk %}">
+            ویرایش آگهی
+        </a>
+
+        <form method="post"
+              action="{% url 'marketplace:expire_listing' item.pk %}"
+              style="display:inline"
+              onsubmit="return confirm('آگهی منقضی شود؟');">
+            {% csrf_token %}
+            <button class="action-btn delete-btn" type="submit">
+                منقضی کردن آگهی
+            </button>
+        </form>
+    {% endif %}
+</div>
+{% empty %}
+<div class="listing-card">هنوز آگهی‌ای ثبت نکرده‌اید.</div>
+{% endfor %}
+
+<a class="action-btn" href="{% url 'marketplace:create_listing' %}">
+    ثبت آگهی جدید
+</a>
+{% endblock %}

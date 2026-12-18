@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}اطلاعات کاربر | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<div class="profile-box">
+    <h2>اطلاعات کامل کاربر</h2>
+
+    <p>نام کاربری: {{ selected_user.username }}</p>
+    <p>ایمیل: {{ selected_user.email|default:"ثبت نشده" }}</p>
+    <p>شماره تلفن: {{ user_profile.phone|default:"ثبت نشده" }}</p>
+
+    <p>
+        آیدی تلگرام:
+        <span dir="ltr">{{ user_profile.telegram_id|default:"ثبت نشده" }}</span>
+    </p>
+
+    <p>تاریخ عضویت: {{ selected_user.date_joined|date:"Y/m/d H:i" }}</p>
+    <p>تعداد آگهی‌ها: {{ listings.count }}</p>
+
+    <a class="profile-btn"
+       href="{% url 'accounts:admin_reset_password' selected_user.id %}">
+        بازنشانی رمز عبور کاربر
+    </a>
+</div>
+
+<h2>تمام آگهی‌های این کاربر</h2>
+
+{% for item in listings %}
+<div class="profile-box">
+    <h3>{{ item.title }}</h3>
+
+    <p>کد آگهی: #{{ item.pk }}</p>
+    <p>ثبت‌کننده آگهی: {{ item.owner.username }}</p>
+    <p>نوع آگهی: {{ item.get_listing_type_display }}</p>
+    <p>قیمت: {{ item.price|intcomma:False }} تومان</p>
+    <p>وضعیت: {{ item.get_status_display }}</p>
+    <p>شماره تماس ثبت‌شده در آگهی: {{ item.phone|default:"ثبت نشده" }}</p>
+    <p>آیدی تلگرام ثبت‌شده در آگهی:
+        <span dir="ltr">{{ item.contact|default:"ثبت نشده" }}</span>
+    </p>
+    <p>تاریخ ثبت: {{ item.created_at|date:"Y/m/d H:i" }}</p>
+    <p>توضیحات: {{ item.description|linebreaksbr }}</p>
+
+    {% for photo in item.images.all %}
+        <a href="{{ photo.image.url }}" target="_blank">
+            <img src="{{ photo.image.url }}"
+                 style="width:100px;height:100px;object-fit:cover;border-radius:8px">
+        </a>
+    {% endfor %}
+</div>
+{% empty %}
+<div class="profile-box">
+    این کاربر هنوز آگهی‌ای ثبت نکرده است.
+</div>
+{% endfor %}
+
+<a class="profile-btn" href="{% url 'accounts:users_list' %}">
+    بازگشت به فهرست کاربران
+</a>
+{% endblock %}

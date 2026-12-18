@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}مدیریت آگهی‌ها | لوکاس شاپ{% endblock %}
+
+{% block content %}
+<style>
+.manage-card {
+    background:#171717;
+    color:white;
+    border:1px solid #55421f;
+    border-radius:15px;
+    padding:18px;
+    margin:18px 0;
+}
+.manage-card h3 {color:#e7bd60;}
+.manage-btn {
+    padding:10px 15px;
+    border:0;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+    margin:5px;
+}
+.approve {background:#287447;}
+.reject {background:#853b43;}
+.expire {background:#795c25;}
+.sold {background:#245b75;}
+.manage-image {
+    width:100px;
+    height:100px;
+    object-fit:cover;
+    border-radius:9px;
+    margin:5px;
+}
+.edit-link {
+    display:inline-block;
+    padding:10px 15px;
+    margin:5px;
+    border-radius:8px;
+    background:#795c25;
+    color:white;
+    text-decoration:none;
+}
+</style>
+
+<h1>مدیریت آگهی‌های لوکاس شاپ</h1>
+
+{% for message in messages %}
+<div class="manage-card">{{ message }}</div>
+{% endfor %}
+
+{% for section in sections %}
+{% endfor %}
+
+{% include "marketplace/_admin_listing_section.html" with heading="آگهی‌های منتظر تأیید" items=pending_listings section_type="pending" %}
+{% include "marketplace/_admin_listing_section.html" with heading="آگهی‌های تأییدشده" items=approved_listings section_type="approved" %}
+{% include "marketplace/_admin_listing_section.html" with heading="آگهی‌های ردشده" items=rejected_listings section_type="rejected" %}
+{% include "marketplace/_admin_listing_section.html" with heading="آگهی‌های منقضی‌شده" items=expired_listings section_type="expired" %}
+{% include "marketplace/_admin_listing_section.html" with heading="آگهی‌های فروخته‌شده" items=sold_listings section_type="sold" %}
+
+{% endblock %}

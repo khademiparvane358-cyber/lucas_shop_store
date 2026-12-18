@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پشتیبانی لوکاس شاپ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c0d12;color:#fff;font-family:tahoma,Arial}
+.app{max-width:1100px;height:calc(100dvh - 72px);margin:auto;display:flex;background:#151720}
+.sidebar{width:310px;min-width:240px;border-left:1px solid #303448;display:flex;flex-direction:column}
+.sidehead,.chathead{padding:18px;background:#1c2030;border-bottom:1px solid #303448}
+.sidehead h2,.chathead h3{margin:0;font-size:18px}
+.sidehead small,.chathead small{display:block;color:#9ba4b9;margin-top:8px}
+.chatlist{overflow:auto;flex:1}
+.chatrow{padding:16px;border-bottom:1px solid #292d3b;cursor:pointer}
+.chatrow:hover,.chatrow.active{background:#292b40}
+.chatrow b{display:block;margin-bottom:8px}
+.chatrow small{color:#aeb5c8;line-height:1.8}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.chathead{min-height:70px}
+.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:82%;padding:12px 14px;border-radius:14px;line-height:1.9;overflow-wrap:anywhere}
+.mine{align-self:flex-start;background:#34305d}
+.staff{align-self:flex-end;background:#263b35}
+.message small{display:block;color:#c2c6d2;font-size:10px;margin-top:5px}
+.input-area{padding:12px;background:#1c2030;display:flex;gap:9px;border-top:1px solid #303448}
+textarea{flex:1;resize:none;height:48px;max-height:110px;border:1px solid #41465c;border-radius:12px;background:#10121a;color:white;padding:12px;font-family:inherit}
+button{border:0;border-radius:12px;background:#7057db;color:white;padding:0 20px;font-family:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+.empty{color:#9ba4b9;text-align:center;margin:auto;line-height:2}
+.logout{color:#c5c9d8;text-decoration:none;font-size:12px}
+@media(max-width:650px){
+ .app{height:calc(100dvh - 72px)}
+ .sidebar{width:115px;min-width:115px}
+ .sidehead{padding:12px}
+ .sidehead h2{font-size:13px}
+ .chatrow{padding:11px 8px}
+ .chatrow b{font-size:12px;overflow-wrap:anywhere}
+ .chatrow small{font-size:10px}
+ .message{max-width:94%}
+}
+
+.bottom {
+    position:fixed;
+    bottom:0;
+    right:0;
+    left:0;
+    width:100%;
+    background:#111;
+    border-top:1px solid #444;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    padding:8px 2px calc(8px + env(safe-area-inset-bottom));
+    z-index:99999;
+}
+.bottom a {
+    flex:1;
+    min-width:0;
+    text-align:center;
+    color:#f6bd42;
+    font-size:10px;
+    white-space:nowrap;
+}
+.bottom b {
+    display:block;
+    font-size:20px;
+    margin-bottom:3px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+{% if admin_inbox %}
+<aside class="sidebar">
+ <div class="sidehead">
+  <h2>📨 پیام‌ها</h2>
+  <small>صندوق پشتیبانی مدیر</small>
+  <form method="post" action="/support/logout/">{% csrf_token %}<button type="submit" style="padding:8px 12px;margin-top:10px">خروج از حساب</button></form><input id="inboxSearch" type="search" placeholder="جست‌وجوی کاربر..." style="width:100%;margin-top:12px;padding:10px;border-radius:9px;background:#10121a;color:white;border:1px solid #41465c">
+ </div>
+ <div class="chatlist" id="chatList">
+  <div class="empty">در حال دریافت چت‌ها...</div>
+ </div>
+</aside>
+<section class="main">
+ <header class="chathead">
+  <h3 id="chatTitle">صندوق پیام‌های لوکاس شاپ</h3>
+  <small id="chatSubtitle">برای مشاهده پیام‌ها یک گفت‌وگو را انتخاب کن.</small>
+ </header>
+ <main class="messages" id="messages">
+  <div class="empty" id="chatEmpty">پیام‌های کاربران اینجا نمایش داده می‌شوند.</div>
+ </main>
+ <form class="input-area" id="chatForm">
+  {% csrf_token %}
+  <textarea id="messageInput" maxlength="4000" placeholder="ابتدا یک گفت‌وگو انتخاب کن..." disabled></textarea>
+  <button id="sendButton" disabled>ارسال</button>
+ </form>
+</section>
+{% else %}
+<section class="main">
+ <header class="chathead">
+  <h3>🎧 پشتیبانی لوکاس شاپ</h3>
+  <small>گفت‌وگوی مستقیم با پشتیبانی</small>
+ </header>
+ <main class="messages" id="messages">
+  <div class="empty" id="chatEmpty">در حال دریافت پیام‌ها...</div>
+ </main>
+ <form class="input-area" id="chatForm">
+  {% csrf_token %}
+  <textarea id="messageInput" maxlength="4000" placeholder="پیام خود را بنویسید..." required></textarea>
+  <button id="sendButton">ارسال</button>
+ </form>
+</section>
+{% endif %}
+</div>
+
+<script>
+const IS_ADMIN={{ admin_inbox|yesno:"true,false" }};
+const box=document.getElementById('messages');
+const input=document.getElementById('messageInput');
+const form=document.getElementById('chatForm');
+const button=document.getElementById('sendButton');
+const csrf=document.querySelector('[name=csrfmiddlewaretoken]').value;
+let lastId=0;
+let selectedConversation=null;
+let busy=false;
+
+function addMessage(m){
+ if(document.getElementById('msg-'+m.id))return;
+ const empty=document.getElementById('chatEmpty');
+ if(empty)empty.remove();
+ const item=document.createElement('div');
+ item.id='msg-'+m.id;
+ item.className='message '+(m.is_staff?'staff':'mine');
+ const body=document.createElement('div');
+ body.textContent=m.body;
+ const meta=document.createElement('small');
+ meta.textContent=(m.is_staff?'پشتیبانی':'کاربر')+' • '+m.date+' • '+m.time;
+ item.append(body,meta);
+ box.appendChild(item);
+ lastId=Math.max(lastId,m.id);
+}
+
+async function loadUserMessages(){
+ try{
+  const r=await fetch('/support/api/messages/?after='+lastId);
+  if(!r.ok)return;
+  const d=await r.json();
+  d.messages.forEach(addMessage);
+  box.scrollTop=box.scrollHeight;
+ }catch(e){console.log(e)}
+}
+
+async function loadInbox(){
+ try{
+  const q=document.getElementById('inboxSearch')?.value || '';
+  const r=await fetch('/support/api/inbox/?q='+encodeURIComponent(q));
+  if(!r.ok)return;
+  const d=await r.json();
+  const list=document.getElementById('chatList');
+  const oldActive=selectedConversation;
+  list.replaceChildren();
+
+  if(!d.conversations.length){
+   const empty=document.createElement('div');
+   empty.className='empty';
+   empty.textContent='هنوز پیامی دریافت نشده است.';
+   list.appendChild(empty);
+   return;
+  }
+
+  d.conversations.forEach(c=>{
+   const row=document.createElement('div');
+   row.className='chatrow'+(oldActive===c.id?' active':'');
+   const name=document.createElement('b');
+   name.textContent='👤 '+c.username;
+   const preview=document.createElement('small');
+   preview.textContent=c.last_message+'  '+c.last_time;
+   const badge=document.createElement('span');
+   badge.textContent=c.unread_count ? '● '+c.unread_count+' پیام جدید' : '';
+   badge.style.cssText='display:block;color:#a78bfa;font-size:11px;margin-top:7px';
+   row.append(name,preview,badge);
+   row.addEventListener('click',()=>openConversation(c.id,c.username));
+   list.appendChild(row);
+  });
+ }catch(e){console.log(e)}
+}
+
+async function openConversation(id,username){
+ selectedConversation=id;
+ lastId=0;
+ box.replaceChildren();
+ input.disabled=false;
+ button.disabled=false;
+ input.placeholder='پاسخ خود را بنویسید...';
+ document.getElementById('chatTitle').textContent='گفت‌وگو با '+username;
+ document.getElementById('chatSubtitle').textContent='پیام‌های اختصاصی این کاربر';
+ await loadStaffMessages();
+ await loadInbox();
+}
+
+async function loadStaffMessages(){
+ if(!selectedConversation||busy)return;
+ busy=true;
+ try{
+  const r=await fetch('/support/api/conversation/'+selectedConversation+'/?after='+lastId);
+  if(!r.ok)return;
+  const d=await r.json();
+  d.messages.forEach(addMessage);
+  box.scrollTop=box.scrollHeight;
+ }catch(e){console.log(e)}
+ finally{busy=false}
+}
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const body=input.value.trim();
+ if(!body||button.disabled)return;
+ if(IS_ADMIN&&!selectedConversation)return;
+ button.disabled=true;
+ try{
+  const url=IS_ADMIN
+   ?'/support/api/conversation/'+selectedConversation+'/'
+   :'/support/api/messages/';
+  const r=await fetch(url,{
+   method:'POST',
+   headers:{'Content-Type':'application/json','X-CSRFToken':csrf},
+   body:JSON.stringify({body})
+  });
+  const d=await r.json();
+  if(!r.ok){alert(d.error||'ارسال پیام انجام نشد');return}
+  input.value='';
+  addMessage(d.message);
+  box.scrollTop=box.scrollHeight;
+  if(IS_ADMIN)loadInbox();
+ }catch(e){alert('ارتباط با سرور برقرار نشد')}
+ finally{button.disabled=false;input.focus()}
+});
+
+input.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){
+  e.preventDefault();
+  form.requestSubmit();
+ }
+});
+
+if(IS_ADMIN){
+ loadInbox();
+ setInterval(loadInbox,4000);
+ setInterval(loadStaffMessages,2500);
+}else{
+ loadUserMessages();
+ setInterval(loadUserMessages,3000);
+}
+</script>
+
+<nav class="bottom">
+  <a href="/"><b>⌂</b>خانه</a>
+  <a href="/shop/"><b>▦</b>فروشگاه</a>
+  <a href="/shop/cart/"><b>🛒</b>سبد خرید</a>
+  <a href="/shop/listing/new/"><b>＋</b>ثبت آگهی</a>
+  <a href="/support/"><b>♧</b>پشتیبانی</a>
+  <a href="/login/"><b>♙</b>حساب من</a>
+</nav>
+
+</body>
+</html>
