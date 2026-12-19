@@ -120,7 +120,7 @@ if os.getenv("AWS_ACCESS_KEY_ID") and os.getenv("AWS_SECRET_ACCESS_KEY"):
                 "addressing_style": "path",
                 "signature_version": "s3v4",
                 "querystring_auth": False,
-                "file_overwrite": False,
+                "file_overwrite": True,
             },
         },
         "staticfiles": {
