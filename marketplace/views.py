@@ -117,15 +117,20 @@ def create_listing(request):
     )
 
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            listing = form.save(commit=False)
-            listing.owner = request.user
-            listing.status = Listing.PENDING
-            listing.rejection_note = ""
-            listing.expires_at = timezone.now() + timedelta(days=30)
-            listing.save()
+        try:
+            with transaction.atomic():
+                listing = form.save(commit=False)
+                listing.owner = request.user
+                listing.status = Listing.PENDING
+                listing.rejection_note = ""
+                listing.expires_at = timezone.now() + timedelta(days=30)
+                listing.save()
 
-            save_listing_images(listing, form.cleaned_data)
+                save_listing_images(listing, form.cleaned_data)
+
+        except Exception:
+            logger.exception("LISTING CREATION FAILED")
+            raise
 
         messages.success(
             request,
