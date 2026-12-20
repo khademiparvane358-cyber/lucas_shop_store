@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(settings.BASE_DIR)
 TEMPLATE_PATH = BASE_DIR / "telegram_template.jpg"
-OUTPUT_DIR = settings.MEDIA_ROOT / "telegram_generated"
+OUTPUT_DIR = Path(settings.MEDIA_ROOT) / "telegram_generated"
 
 FONT_REG = "/system/fonts/NotoNaskhArabic-Regular.ttf"
 FONT_BOLD = "/system/fonts/NotoNaskhArabic-Bold.ttf"
