@@ -305,7 +305,7 @@ def make_caption(listing, kind, old_price=None):
 
     title = escape(str(listing.title or "-"))
     description = str(listing.description or "توضیحی ثبت نشده است.")
-    ad_url = f"{SITE_URL}/listing/{listing.pk}/"
+    ad_url = f"{SITE_URL}/shop/listing/{listing.pk}/"
     button_text = escape(BUTTON_TEXT)
 
     if listing.listing_type == Listing.CLAN:
