@@ -20,8 +20,8 @@ BASE_DIR = Path(settings.BASE_DIR)
 TEMPLATE_PATH = BASE_DIR / "telegram_template.jpg"
 OUTPUT_DIR = Path(settings.MEDIA_ROOT) / "telegram_generated"
 
-FONT_REG = "/system/fonts/NotoNaskhArabic-Regular.ttf"
-FONT_BOLD = "/system/fonts/NotoNaskhArabic-Bold.ttf"
+FONT_REG = BASE_DIR / "marketplace" / "fonts" / "NotoNaskhArabic-Regular.ttf"
+FONT_BOLD = BASE_DIR / "marketplace" / "fonts" / "NotoNaskhArabic-Bold.ttf"
 
 SITE_URL = "https://www.clashlucas.shop"
 CHANNEL_ID = getattr(
@@ -85,7 +85,7 @@ def draw_center(draw, text, box, size=40, bold=True):
     raw_text = str(text)
 
     if raw_text.startswith("#"):
-        font = ImageFont.truetype("/system/fonts/Roboto-Regular.ttf", size)
+        font = ImageFont.truetype(BASE_DIR / "marketplace" / "fonts" / "Roboto-Regular.ttf", size)
         bounds = draw.textbbox((0, 0), raw_text, font=font)
 
         width = bounds[2] - bounds[0]
