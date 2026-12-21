@@ -1,0 +1,86 @@
+
+/* LUCAS SHOP FIRE THEME - ADDITIVE ONLY */
+
+.fire-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.fire-particle {
+    position: absolute;
+    bottom: -30px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ff8c00;
+    box-shadow:
+        0 0 8px #ff8c00,
+        0 0 18px #ff4500;
+    animation: lucasFireRise linear infinite;
+    opacity: 0;
+}
+
+@keyframes lucasFireRise {
+    0% {
+        transform: translateY(0) scale(.5);
+        opacity: 0;
+    }
+    15% {
+        opacity: .8;
+    }
+    80% {
+        opacity: .5;
+    }
+    100% {
+        transform: translateY(-110vh) scale(0);
+        opacity: 0;
+    }
+}
+
+.lucas-fire-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    pointer-events: none;
+    z-index: 4;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        #ff4500,
+        #ffb000,
+        #ff4500,
+        transparent
+    );
+    box-shadow: 0 0 15px #ff4500;
+    animation: lucasFireGlow 2s infinite alternate;
+}
+
+@keyframes lucasFireGlow {
+    from {
+        opacity: .35;
+        box-shadow: 0 0 8px #ff4500;
+    }
+    to {
+        opacity: 1;
+        box-shadow: 0 0 22px #ff8c00;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fire-particle,
+    .lucas-fire-bottom {
+        animation: none !important;
+    }
+}
+
+
+/* Keep site content above background particles */
+.top, .wrap {
+    position: relative;
+    z-index: 2;
+}

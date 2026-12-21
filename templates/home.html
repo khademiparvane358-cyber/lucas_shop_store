@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -176,6 +177,7 @@ a{text-decoration:none;color:inherit}
 }
 body {padding-bottom:85px;}
 </style>
+ <link rel="stylesheet" href="{% static 'effects/fire-theme.css' %}">
 </head>
 <body>
 
@@ -296,5 +298,6 @@ body {padding-bottom:85px;}
   <a href="/login/"><b>♙</b>حساب من</a>
 </nav>
 
+ <script src="{% static 'effects/fire-theme.js' %}" defer></script>
 </body>
 </html>
