@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 
 
 def home(request):
@@ -6,7 +6,7 @@ def home(request):
 
 
 def explore(request):
-    return render(request, 'explore.html')
+    return redirect('marketplace:home')
 
 
 def about(request):
