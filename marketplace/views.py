@@ -116,7 +116,10 @@ def create_listing(request):
         initial=initial if request.method == "GET" else None,
     )
 
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and request.POST.get("rules_accepted") != "yes":
+        messages.error(request, "برای ثبت آگهی ابتدا باید قوانین لوکاس شاپ را تأیید کنید.")
+
+    if request.method == "POST" and request.POST.get("rules_accepted") == "yes" and form.is_valid():
         try:
             with transaction.atomic():
                 listing = form.save(commit=False)
