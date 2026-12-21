@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}ثبت آگهی | لوکاس شاپ{% endblock %}
+{% block title %}ثبت آگهی | لوکاس شاپ
+{% endblock %}
 
 {% block content %}
 <style>
@@ -94,6 +95,94 @@
 .required-mark {
     color: #ff7777;
 }
+
+.rules-area {
+    margin-top: 22px;
+    padding: 16px;
+    border: 1px solid #514324;
+    border-radius: 12px;
+    background: #202020;
+}
+.rules-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: #eee;
+    line-height: 1.9;
+    cursor: pointer;
+}
+.rules-check input {
+    width: 19px;
+    height: 19px;
+    margin-top: 6px;
+    accent-color: #e6b84a;
+}
+.rules-open {
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    border: 1px solid #bd8522;
+    border-radius: 9px;
+    background: #292319;
+    color: #f4d276;
+    font-weight: bold;
+    cursor: pointer;
+}
+.rules-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0,0,0,.9);
+    padding: 15px;
+    overflow-y: auto;
+}
+.rules-modal.active {
+    display: flex;
+    justify-content: center;
+}
+.rules-content {
+    width: 100%;
+    max-width: 720px;
+    margin: 20px auto;
+    padding: 22px;
+    box-sizing: border-box;
+    background: #171717;
+    border: 1px solid #bd8522;
+    border-radius: 15px;
+    color: #eee;
+    line-height: 2;
+    height: fit-content;
+}
+.rules-content h2,
+.rules-content h3 {
+    color: #e6b84a;
+}
+.rules-content h2 {
+    text-align: center;
+}
+.rules-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+.rules-actions button {
+    flex: 1;
+    padding: 13px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.rules-cancel {
+    background: #383838;
+    color: white;
+}
+.rules-accept {
+    background: linear-gradient(90deg,#bd8522,#f4d276);
+    color: #171717;
+}
+
 </style>
 
 <div class="listing-box">
@@ -326,6 +415,18 @@
                     {{ form.phone }}
                     <div class="form-error">{{ form.phone.errors }}</div>
                 </div>
+            </div>
+
+
+            <div class="rules-area">
+                <label class="rules-check">
+                    <input type="checkbox" id="lucas-rules-accepted">
+                    <span>قوانین و مقررات لوکاس شاپ را مطالعه کرده‌ام.</span>
+                </label>
+
+                <button type="button" class="rules-open" id="lucas-rules-open">
+                    📜 مشاهده قوانین و مقررات
+                </button>
             </div>
 
             <button type="submit" class="listing-submit">
@@ -567,4 +668,94 @@ document.querySelectorAll(".image-slot input[type=file]").forEach(input => {
     });
 });
 </script>
+<div class="rules-modal" id="lucas-rules-modal">
+    <div class="rules-content">
+
+        <h2>📜 قوانین و مقررات لوکاس شاپ</h2>
+
+        <p>استفاده از لوکاس شاپ به معنای مطالعه قوانین و رعایت اصول رفتاری این مجموعه است.</p>
+
+        <h3>۱. اطلاعات صحیح</h3>
+        <p>کاربران موظف‌اند اطلاعات صحیح و واقعی ارائه کنند.</p>
+        <p>استفاده از نام، آیدی تلگرام یا هویت جعلی ممنوع است.</p>
+        <p>ارائه اطلاعات گمراه‌کننده یا جعل مدارک و مستندات ممنوع است.</p>
+
+        <h3>۲. مسئولیت کاربران</h3>
+        <p>هر کاربر مسئول صحت اطلاعاتی است که در سایت ثبت می‌کند.</p>
+        <p>مسئولیت پیام‌ها و اطلاعاتی که کاربران خارج از بستر رسمی لوکاس شاپ ردوبدل می‌کنند، بر عهده خودشان است.</p>
+        <p>هیچ کاربری نباید اطلاعات شخصی یا محرمانه خود را در اختیار افراد ناشناس قرار دهد.</p>
+
+        <h3>۳. رفتار کاربران</h3>
+        <p>توهین، تهدید، مزاحمت و فریب سایر کاربران ممنوع است.</p>
+        <p>انتشار اطلاعات شخصی دیگران بدون رضایت آن‌ها ممنوع است.</p>
+        <p>ایجاد حساب‌های متعدد برای فریب یا دور زدن مقررات ممنوع است.</p>
+
+        <h3>۴. نظارت و مدیریت</h3>
+        <p>تمام آگهی‌ها می‌توانند پیش از انتشار بررسی شوند.</p>
+        <p>مدیریت حق بررسی، رد یا تعلیق محتوای مغایر با قوانین را دارد.</p>
+        <p>در صورت مشاهده تخلف، مدیریت می‌تواند دسترسی کاربر را محدود کند.</p>
+
+        <h3>۵. امنیت</h3>
+        <p>کاربران نباید رمز عبور، کد ورود یا اطلاعات امنیتی خود را در اختیار دیگران قرار دهند.</p>
+        <p>هرگونه فعالیت مشکوک باید به مدیریت گزارش شود.</p>
+
+        <h3>۷. مسئولیت فروشنده پس از تحویل حساب</h3>
+        <p>فروشنده موظف است حسابی را تحویل دهد که اطلاعات و وضعیت آن مطابق توضیحات آگهی باشد.</p>
+        <p>فروشنده مسئول اقداماتی است که پس از تحویل، از طرف خودش یا با استفاده از اطلاعات و دسترسی‌هایی که در اختیار دارد، باعث مسدود شدن، پس‌گرفتن (بک زدن)، محدود شدن یا بروز مشکل برای حساب شود.</p>
+        <p>در صورت اثبات اینکه مشکل ناشی از اقدام یا تخلف فروشنده بوده است، فروشنده موظف به جبران خسارت خریدار خواهد بود.</p>
+        <p>در صورت تأیید ضرورت بازپرداخت، فروشنده موظف است مبلغ تعیین‌شده را مطابق توافق و ضوابط قابل‌اعمال به خریدار بازپرداخت کند.</p>
+        <p>در صورت تأخیر در پرداخت، جریمه روزانه فقط در صورتی قابل مطالبه است که مبلغ و شرایط آن از قبل به‌صورت روشن و معتبر مورد توافق قرار گرفته باشد.</p>
+        <p>در صورت خودداری فروشنده از انجام تعهدات، لوکاس شاپ می‌تواند مستندات مرتبط با اختلاف را از مسیرهای قانونی و با رعایت حریم خصوصی در اختیار مراجع صالح قرار دهد.</p>
+        <p>فروشنده حق ندارد پس از تحویل، با استفاده از اطلاعات قبلی یا دسترسی‌های باقی‌مانده، برای حساب مشکل ایجاد کند.</p>
+
+        <div class="rules-actions">
+            <button type="button" class="rules-cancel" id="lucas-rules-cancel">
+                ❌ انصراف
+            </button>
+            <button type="button" class="rules-accept" id="lucas-rules-accept">
+                ✅ می‌پذیرم
+            </button>
+        </div>
+
+    </div>
+</div>
+
+
+<script>
+(function () {
+    const modal = document.getElementById("lucas-rules-modal");
+    const openBtn = document.getElementById("lucas-rules-open");
+    const cancelBtn = document.getElementById("lucas-rules-cancel");
+    const acceptBtn = document.getElementById("lucas-rules-accept");
+    const checkbox = document.getElementById("lucas-rules-accepted");
+
+    if (!modal || !openBtn || !cancelBtn || !acceptBtn || !checkbox) return;
+
+    function closeRules() {
+        modal.classList.remove("active");
+        document.body.style.overflow = "";
+    }
+
+    openBtn.addEventListener("click", function () {
+        modal.classList.add("active");
+        document.body.style.overflow = "hidden";
+    });
+
+    cancelBtn.addEventListener("click", closeRules);
+
+    acceptBtn.addEventListener("click", function () {
+        checkbox.checked = true;
+        closeRules();
+    });
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeRules();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeRules();
+    });
+})();
+</script>
+
 {% endblock %}
