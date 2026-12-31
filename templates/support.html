@@ -262,7 +262,7 @@ if(IS_ADMIN){
   <a href="/shop/listing/new/"><b>＋</b>ثبت آگهی</a>
   <a href="/support/"><b>♧</b>پشتیبانی</a>
   {% if user.is_authenticated %}
-  <a href="/profile/"><b>♙</b>حساب من</a>
+  <a href="{% url 'accounts:profile' %}"><b>♙</b>حساب من</a>
   {% else %}
   <a href="/login/"><b>♙</b>حساب من</a>
   {% endif %}
