@@ -94,3 +94,41 @@ class MarketplacePublicFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["cart_items"], [])
         self.assertEqual(self.client.session.get("lucas_cart"), [])
+
+    def test_admin_rejection_removes_pending_listing_and_shows_reason_to_seller(self):
+        admin = User.objects.create_superuser(
+            username="admin",
+            email="admin@example.com",
+            password="Strong-admin-password-123",
+        )
+        self.listing.status = Listing.PENDING
+        self.listing.save(update_fields=["status"])
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("marketplace:moderate_listing", args=[self.listing.pk]),
+            {
+                "action": "reject",
+                "rejection_note": "اطلاعات آگهی ناقص است.",
+            },
+        )
+
+        self.assertRedirects(response, reverse("marketplace:manage_listings"))
+        self.listing.refresh_from_db()
+        self.assertEqual(self.listing.status, Listing.REJECTED)
+        self.assertEqual(self.listing.rejection_note, "اطلاعات آگهی ناقص است.")
+
+        queue_response = self.client.get(reverse("marketplace:manage_listings"))
+        self.assertEqual(queue_response.status_code, 200)
+        self.assertFalse(
+            queue_response.context["pending_listings"].filter(pk=self.listing.pk).exists()
+        )
+        self.assertTrue(
+            queue_response.context["rejected_listings"].filter(pk=self.listing.pk).exists()
+        )
+
+        self.client.force_login(self.seller)
+        seller_response = self.client.get(reverse("marketplace:my_listings"))
+        self.assertEqual(seller_response.status_code, 200)
+        self.assertContains(seller_response, "دلیل رد آگهی")
+        self.assertContains(seller_response, "اطلاعات آگهی ناقص است.")
