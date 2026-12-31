@@ -76,13 +76,21 @@
             </button>
         </form>
 
-        <form method="post" action="{% url 'marketplace:moderate_listing' item.pk %}">
+        <form method="post"
+              action="{% url 'marketplace:moderate_listing' item.pk %}"
+              onsubmit="return confirm('این آگهی رد شود و دلیل برای فروشنده ثبت شود؟');">
             {% csrf_token %}
-            <textarea name="rejection_note" rows="3" maxlength="2000"
-                      placeholder="دلیل رد آگهی را بنویسید" required></textarea>
+            <input type="hidden" name="action" value="reject">
+            <label for="rejection-note-{{ item.pk }}">دلیل رد آگهی</label>
+            <textarea id="rejection-note-{{ item.pk }}"
+                      name="rejection_note"
+                      rows="3"
+                      maxlength="2000"
+                      placeholder="دلیل رد آگهی را بنویسید"
+                      required></textarea>
             <br>
-            <button class="manage-btn reject" name="action" value="reject">
-                رد آگهی
+            <button type="submit" class="manage-btn reject">
+                رد آگهی و ثبت دلیل
             </button>
         </form>
     {% endif %}
