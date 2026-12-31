@@ -132,3 +132,27 @@ class MarketplacePublicFlowTests(TestCase):
         self.assertEqual(seller_response.status_code, 200)
         self.assertContains(seller_response, "دلیل رد آگهی")
         self.assertContains(seller_response, "اطلاعات آگهی ناقص است.")
+
+    def test_cart_remove_requires_post(self):
+        session = self.client.session
+        session["lucas_cart"] = [str(self.listing.pk)]
+        session.save()
+
+        response = self.client.get(
+            reverse("marketplace:remove_from_cart", args=[self.listing.pk])
+        )
+
+        self.assertEqual(response.status_code, 405)
+        self.assertEqual(self.client.session.get("lucas_cart"), [str(self.listing.pk)])
+
+    def test_cart_remove_normalizes_malformed_session(self):
+        session = self.client.session
+        session["lucas_cart"] = "not-a-list"
+        session.save()
+
+        response = self.client.post(
+            reverse("marketplace:remove_from_cart", args=[self.listing.pk])
+        )
+
+        self.assertRedirects(response, reverse("marketplace:cart"))
+        self.assertEqual(self.client.session.get("lucas_cart"), [])
