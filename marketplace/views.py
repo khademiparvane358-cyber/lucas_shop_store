@@ -426,12 +426,18 @@ def cart_view(request):
 @require_POST
 def remove_from_cart(request, pk):
     cart = request.session.get("lucas_cart", [])
-    listing_id = str(pk)
 
-    if listing_id in cart:
-        cart.remove(listing_id)
-        request.session["lucas_cart"] = cart
-        request.session.modified = True
+    # دادهٔ نشست ممکن است قدیمی یا ناقص باشد؛ فقط شناسه‌های معتبر را نگه می‌داریم.
+    if not isinstance(cart, list):
+        cart = []
+
+    listing_id = str(pk)
+    normalized_cart = [str(item_id) for item_id in cart]
+
+    if listing_id in normalized_cart:
+        normalized_cart.remove(listing_id)
         messages.success(request, "آگهی از سبد خرید حذف شد.")
 
+    request.session["lucas_cart"] = normalized_cart
+    request.session.modified = True
     return redirect("marketplace:cart")
